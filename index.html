@@ -5,19 +5,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no"/>
 <title>مراجعة القرآن</title>
 
-<!-- ═══ PWA meta tags ═══════════════════════════════════════ -->
 <meta name="apple-mobile-web-app-capable"       content="yes"/>
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
 <meta name="apple-mobile-web-app-title"         content="القرآن"/>
 <meta name="mobile-web-app-capable"             content="yes"/>
 <meta name="application-name"                   content="مراجعة القرآن"/>
 <meta name="theme-color"                        content="#0f1117"/>
-<link id="pwa-manifest" rel="manifest"/><!-- href set by JS blob -->
+<link id="pwa-manifest" rel="manifest"/>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 
 <style>
-/* ── Design tokens ───────────────────────────────────────── */
 :root {
   --bg:        #0f1117;
   --surface:   #181c27;
@@ -45,11 +43,7 @@ html, body {
   touch-action: none;
   -webkit-user-select: none; user-select: none;
 }
-
-/* ── Shell ───────────────────────────────────────────────── */
 #app { display: flex; flex-direction: column; width: 100vw; height: 100dvh; }
-
-/* ── Toolbar ─────────────────────────────────────────────── */
 #toolbar {
   flex: 0 0 var(--toolbar-h);
   display: flex; align-items: center; gap: 5px;
@@ -61,14 +55,10 @@ html, body {
   z-index: 20; scrollbar-width: none;
 }
 #toolbar::-webkit-scrollbar { display: none; }
-
-/* ── Stage ───────────────────────────────────────────────── */
 #stage {
   flex: 1; display: flex; align-items: center; justify-content: center;
   padding: 6px; overflow: hidden; position: relative;
 }
-
-/* ── Book ────────────────────────────────────────────────── */
 #book {
   display: flex; align-items: center; justify-content: center;
   height: 100%; max-width: 100%; position: relative;
@@ -80,17 +70,12 @@ html, body {
 }
 .page-slot canvas { display: block; }
 .ann-canvas { position: absolute; top: 0; left: 0; touch-action: none; }
-
-/* Spine */
 #spine {
   display: none; width: 4px; align-self: stretch; flex-shrink: 0;
-  background: linear-gradient(to bottom,
-    transparent 0%, #050608 12%, #1a1400 50%, #050608 88%, transparent 100%);
+  background: linear-gradient(to bottom, transparent 0%, #050608 12%, #1a1400 50%, #050608 88%, transparent 100%);
   box-shadow: 0 0 12px 2px rgba(0,0,0,0.9);
 }
 #spine.on { display: block; }
-
-/* ── Nav bar ─────────────────────────────────────────────── */
 #nav-bar {
   flex: 0 0 var(--nav-h); display: flex; align-items: center;
   background: var(--surface); border-top: 1px solid var(--border);
@@ -112,8 +97,6 @@ html, body {
   padding: 0 10px; font-size: 0.75rem; color: var(--muted);
   white-space: nowrap; direction: ltr; flex-shrink: 0;
 }
-
-/* ── Upload splash ───────────────────────────────────────── */
 #splash {
   flex: 1; display: flex; flex-direction: column;
   align-items: center; justify-content: center;
@@ -135,8 +118,6 @@ html, body {
 }
 .splash-cta:active { opacity: .78; }
 #file-input { display: none; }
-
-/* ── Tool buttons ────────────────────────────────────────── */
 .tbtn {
   display: inline-flex; align-items: center; justify-content: center; gap: 4px;
   height: 36px; min-width: 36px; padding: 0 9px;
@@ -159,10 +140,7 @@ html, body {
 .tbtn.t-clr:hover { background: rgba(192,96,96,.1); }
 .tbtn.t-juz { color: var(--gold); border-color: var(--gold-dim); }
 .tbtn.t-juz:hover { background: var(--gold-glow); }
-
 .tdiv { width: 1px; height: 26px; background: var(--border2); flex-shrink: 0; margin: 0 2px; }
-
-/* Pen size */
 #psz-wrap { display: flex; align-items: center; gap: 5px; direction: ltr; }
 #psz {
   -webkit-appearance: none; appearance: none;
@@ -174,8 +152,6 @@ html, body {
   border-radius: 50%; background: var(--gold); cursor: pointer;
 }
 #psz-lbl { font-size: .71rem; color: var(--muted); min-width: 18px; text-align: center; }
-
-/* ── Loading overlay ─────────────────────────────────────── */
 #loading {
   display: none; position: absolute; inset: 0; z-index: 30;
   background: rgba(15,17,23,.85);
@@ -190,8 +166,6 @@ html, body {
 }
 #loading-msg { font-size: .82rem; color: var(--muted); }
 @keyframes spin { to { transform: rotate(360deg); } }
-
-/* ── Toast ───────────────────────────────────────────────── */
 #toast {
   display: none; position: absolute; bottom: 66px; left: 50%;
   transform: translateX(-50%);
@@ -201,35 +175,12 @@ html, body {
 }
 #toast.on { display: block; animation: fadetoast 2.2s ease forwards; }
 @keyframes fadetoast { 0%{opacity:1}65%{opacity:1}100%{opacity:0} }
-
-/* ── Storage banner ──────────────────────────────────────── */
-#storage-banner {
-  display: none;
-  position: absolute; bottom: 60px; left: 50%; transform: translateX(-50%);
-  background: var(--surface2); border: 1px solid var(--border2);
-  border-radius: var(--r); padding: 10px 16px;
-  font-size: .8rem; color: var(--text); z-index: 35;
-  display: none; align-items: center; gap: 10px; white-space: nowrap;
-  box-shadow: 0 4px 20px rgba(0,0,0,.5);
-}
-#storage-banner.on { display: flex; }
-#storage-banner button {
-  background: var(--gold); color: #120e00;
-  border: none; border-radius: 6px;
-  padding: 5px 12px; font-size: .78rem; font-weight: 700;
-  cursor: pointer;
-}
-
-/* ── Viewer wrapper ──────────────────────────────────────── */
 #viewer { flex: 1; display: none; flex-direction: column; overflow: hidden; }
-
-/* ── Juz' Drawer ─────────────────────────────────────────── */
 #juz-overlay {
   display: none; position: fixed; inset: 0; z-index: 50;
   background: rgba(0,0,0,0); transition: background .25s ease;
 }
 #juz-overlay.open { display: block; background: rgba(0,0,0,.55); }
-
 #juz-drawer {
   position: absolute; top: 0; right: 0;
   width: min(330px, 90vw); height: 100%;
@@ -242,7 +193,6 @@ html, body {
   direction: rtl;
 }
 #juz-overlay.open #juz-drawer { transform: translateX(0); }
-
 #juz-head {
   display: flex; align-items: center; justify-content: space-between;
   padding: 14px 16px 12px; border-bottom: 1px solid var(--border); flex-shrink: 0;
@@ -256,7 +206,6 @@ html, body {
   -webkit-tap-highlight-color: transparent;
 }
 #juz-close:active { background: var(--border2); color: var(--text); }
-
 #juz-search-wrap {
   padding: 10px 12px 8px; flex-shrink: 0; border-bottom: 1px solid var(--border);
 }
@@ -268,7 +217,6 @@ html, body {
 }
 #juz-search::placeholder { color: var(--muted); }
 #juz-search:focus { border-color: var(--gold); }
-
 #juz-list {
   flex: 1; overflow-y: auto; padding: 6px 8px 12px;
   -webkit-overflow-scrolling: touch;
@@ -276,7 +224,6 @@ html, body {
 }
 #juz-list::-webkit-scrollbar { width: 4px; }
 #juz-list::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
-
 .juz-item {
   display: flex; align-items: center; gap: 12px;
   width: 100%; padding: 11px 12px; margin-bottom: 2px;
@@ -308,7 +255,6 @@ html, body {
 <body>
 <div id="app">
 
-  <!-- ── Toolbar ──────────────────────────────────────────── -->
   <div id="toolbar">
     <button class="tbtn" id="btn-open" title="فتح PDF أو تغيير الملف"
             onclick="document.getElementById('file-input').click()">📂</button>
@@ -337,7 +283,6 @@ html, body {
     <button class="tbtn t-juz" id="btn-juz">📋 الأجزاء</button>
   </div>
 
-  <!-- ── Juz' Drawer ──────────────────────────────────────── -->
   <div id="juz-overlay" role="dialog" aria-modal="true" aria-label="الانتقال إلى جزء">
     <div id="juz-drawer">
       <div id="juz-head">
@@ -351,7 +296,6 @@ html, body {
     </div>
   </div>
 
-  <!-- ── Upload splash (shown on first launch) ────────────── -->
   <div id="splash">
     <div class="splash-orb">📖</div>
     <div class="splash-h">مراجعة القرآن الكريم</div>
@@ -362,24 +306,16 @@ html, body {
             onclick="document.getElementById('file-input').click()">افتح ملف القرآن PDF</button>
   </div>
 
-  <!-- ── PDF viewer ────────────────────────────────────────── -->
   <div id="viewer">
     <div id="stage">
-      <div id="book"><!-- slots injected by JS --></div>
+      <div id="book"></div>
       <div id="loading">
         <div class="spin"></div>
         <span id="loading-msg">جارٍ التحميل…</span>
       </div>
       <div id="toast"></div>
-      <div id="storage-banner">
-        <span>💾 يمكنك حفظ الملف للاستخدام بدون إنترنت</span>
-        <button id="btn-save-pdf">حفظ</button>
-        <button onclick="document.getElementById('storage-banner').classList.remove('on')"
-                style="background:var(--surface2);color:var(--muted);border:1px solid var(--border2)">لاحقاً</button>
-      </div>
     </div>
 
-    <!-- Nav: LTR layout → left = next (forward), right = prev -->
     <div id="nav-bar">
       <button class="nav-btn" id="btn-next" disabled>
         <span class="arr">◀</span> التالي
@@ -393,14 +329,11 @@ html, body {
     </div>
   </div>
 
-</div><!-- #app -->
+</div>
 
 <script>
 'use strict';
 
-// ═══════════════════════════════════════════════════════════════
-// 1. PWA MANIFEST (injected as blob so no server required)
-// ═══════════════════════════════════════════════════════════════
 (function injectManifest() {
   const manifest = {
     name: 'مراجعة القرآن الكريم',
@@ -424,13 +357,9 @@ html, body {
   document.getElementById('pwa-manifest').href = URL.createObjectURL(blob);
 })();
 
-// ═══════════════════════════════════════════════════════════════
-// 2. SERVICE WORKER (injected as blob — no sw.js file needed)
-// ═══════════════════════════════════════════════════════════════
-(function registerSW() {
-  if (!('serviceWorker' in navigator)) return;
+if ('serviceWorker' in navigator) {
   const swCode = `
-const CACHE = 'quran-v1';
+const CACHE = 'quran-v2';
 const PRECACHE = [
   'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js',
   'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'
@@ -440,39 +369,27 @@ self.addEventListener('install', e => {
   self.skipWaiting();
 });
 self.addEventListener('activate', e => {
-  e.waitUntil(
-    caches.keys().then(keys =>
-      Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)))
-    )
-  );
+  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)))));
   self.clients.claim();
 });
 self.addEventListener('fetch', e => {
-  // Cache-first for CDN assets; network-first for everything else
   if (e.request.url.includes('cdnjs.cloudflare.com')) {
-    e.respondWith(
-      caches.match(e.request).then(r => r || fetch(e.request).then(res => {
-        const clone = res.clone();
-        caches.open(CACHE).then(c => c.put(e.request, clone));
-        return res;
-      }))
-    );
+    e.respondWith(caches.match(e.request).then(r => r || fetch(e.request).then(res => {
+      const clone = res.clone();
+      caches.open(CACHE).then(c => c.put(e.request, clone));
+      return res;
+    })));
   }
-});
-`;
+});`;
   const blob = new Blob([swCode], { type: 'application/javascript' });
-  const swUrl = URL.createObjectURL(blob);
-  navigator.serviceWorker.register(swUrl, { scope: './' })
-    .catch(() => {}); // silent fail — app works fine without SW
-})();
+  navigator.serviceWorker.register(URL.createObjectURL(blob), { scope: './' }).catch(()=>{});
+}
 
-// ═══════════════════════════════════════════════════════════════
-// 3. INDEXEDDB — PDF storage + settings persistence
-// ═══════════════════════════════════════════════════════════════
 const DB_NAME    = 'quran-app';
-const DB_VERSION = 1;
+const DB_VERSION = 2; // Incremented to trigger fresh vector store if needed
 const STORE_PDF  = 'pdf-store';
 const STORE_PREFS= 'prefs';
+const STORE_ANNS = 'annotations-vector'; // Switched to specific vector store name
 
 let db = null;
 
@@ -483,6 +400,7 @@ async function openDB() {
       const d = e.target.result;
       if (!d.objectStoreNames.contains(STORE_PDF))   d.createObjectStore(STORE_PDF);
       if (!d.objectStoreNames.contains(STORE_PREFS)) d.createObjectStore(STORE_PREFS);
+      if (!d.objectStoreNames.contains(STORE_ANNS))  d.createObjectStore(STORE_ANNS);
     };
     req.onsuccess = e => resolve(e.target.result);
     req.onerror   = e => reject(e.target.error);
@@ -490,63 +408,54 @@ async function openDB() {
 }
 
 async function dbGet(store, key) {
-  return new Promise((resolve, reject) => {
+  if (!db) return null;
+  return new Promise((resolve) => {
     const tx  = db.transaction(store, 'readonly');
     const req = tx.objectStore(store).get(key);
     req.onsuccess = e => resolve(e.target.result);
-    req.onerror   = e => reject(e.target.error);
+    req.onerror   = () => resolve(null);
   });
 }
 
 async function dbPut(store, key, value) {
-  return new Promise((resolve, reject) => {
+  if (!db) return;
+  return new Promise((resolve) => {
     const tx  = db.transaction(store, 'readwrite');
     const req = tx.objectStore(store).put(value, key);
     req.onsuccess = () => resolve();
-    req.onerror   = e => reject(e.target.error);
+    req.onerror   = () => resolve();
   });
 }
 
 async function dbDel(store, key) {
-  return new Promise((resolve, reject) => {
+  if (!db) return;
+  return new Promise((resolve) => {
     const tx  = db.transaction(store, 'readwrite');
     const req = tx.objectStore(store).delete(key);
     req.onsuccess = () => resolve();
-    req.onerror   = e => reject(e.target.error);
+    req.onerror   = () => resolve();
   });
 }
 
-// ═══════════════════════════════════════════════════════════════
-// PDF.js
-// ═══════════════════════════════════════════════════════════════
-pdfjsLib.GlobalWorkerOptions.workerSrc =
-  'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
 
-// ═══════════════════════════════════════════════════════════════
-// CONFIG
-// ═══════════════════════════════════════════════════════════════
-const INTRO = 3;   // PDF pages 1-3 are cover/intro; Quran content starts at PDF page 4
-
-// ═══════════════════════════════════════════════════════════════
-// APP STATE
-// ═══════════════════════════════════════════════════════════════
+const INTRO = 3;
 let pdfDoc      = null;
 let totalPages  = 0;
 let activeTool  = null;
 let penSize     = 3;
 let landscape   = false;
-let anchor      = 1;          // lower-numbered (right-side) page of current view
+let anchor      = 1;
 let drawing     = false;
 let drawSlot    = -1;
 let lastX = 0, lastY = 0;
 let penDown     = false;
 let slots       = [];
-const anns      = new Map();  // Map<pdfPageNum, ImageData>
 let savePositionTimer = null;
 
-// ═══════════════════════════════════════════════════════════════
-// DOM REFS
-// ═══════════════════════════════════════════════════════════════
+// Global memory cache tracking vectors for all current active pages
+let pageVectors = {}; 
+
 const fileInput   = document.getElementById('file-input');
 const splash      = document.getElementById('splash');
 const viewer      = document.getElementById('viewer');
@@ -561,8 +470,6 @@ const btnNext     = document.getElementById('btn-next');
 const btnClear    = document.getElementById('btn-clear');
 const pszInput    = document.getElementById('psz');
 const pszLbl      = document.getElementById('psz-lbl');
-const storageBanner = document.getElementById('storage-banner');
-const btnSavePdf  = document.getElementById('btn-save-pdf');
 const juzOverlay  = document.getElementById('juz-overlay');
 const juzDrawer   = document.getElementById('juz-drawer');
 const juzList     = document.getElementById('juz-list');
@@ -570,24 +477,18 @@ const juzSearch   = document.getElementById('juz-search');
 const btnJuz      = document.getElementById('btn-juz');
 const btnJuzClose = document.getElementById('juz-close');
 
-// ═══════════════════════════════════════════════════════════════
-// STARTUP — try loading cached PDF
-// ═══════════════════════════════════════════════════════════════
 (async function init() {
   try {
     db = await openDB();
   } catch(e) {
-    console.warn('IndexedDB unavailable:', e);
+    console.warn('IndexedDB unavailable');
   }
 
-  // Load saved position preference
-  const savedAnchor = db ? await dbGet(STORE_PREFS, 'anchor') : null;
+  const savedAnchor = await dbGet(STORE_PREFS, 'anchor');
   if (savedAnchor) anchor = savedAnchor;
 
-  // Try loading cached PDF
   if (db) {
-    let cachedBytes = null;
-    try { cachedBytes = await dbGet(STORE_PDF, 'mushaf'); } catch(_) {}
+    let cachedBytes = await dbGet(STORE_PDF, 'mushaf');
     if (cachedBytes) {
       showLoading('فتح المصحف المحفوظ…');
       try {
@@ -595,56 +496,36 @@ const btnJuzClose = document.getElementById('juz-close');
         hideLoading();
         return;
       } catch(e) {
-        console.warn('Cached PDF failed, prompting re-upload:', e);
         await dbDel(STORE_PDF, 'mushaf');
       }
     }
   }
-
   hideLoading();
 })();
 
-// ═══════════════════════════════════════════════════════════════
-// FILE INPUT
-// ═══════════════════════════════════════════════════════════════
 fileInput.addEventListener('change', async e => {
   const file = e.target.files[0]; if (!file) return;
   e.target.value = '';
-
   showLoading('قراءة الملف…');
   try {
     const bytes = await file.arrayBuffer();
-
-    // Store in IndexedDB (silently skip if too large or DB unavailable)
     if (db) {
-      try {
-        showLoading('حفظ المصحف محلياً…');
-        await dbPut(STORE_PDF, 'mushaf', bytes);
-      } catch(err) {
-        console.warn('Could not cache PDF:', err);
-      }
+      showLoading('حفظ المصحف محلياً…');
+      await dbPut(STORE_PDF, 'mushaf', bytes);
     }
-
     await loadPDFFromBytes(bytes);
   } catch(err) {
     alert('تعذّر فتح الملف.');
-    console.error(err);
   } finally {
     hideLoading();
   }
 });
 
-// ═══════════════════════════════════════════════════════════════
-// PDF LOADING
-// ═══════════════════════════════════════════════════════════════
 async function loadPDFFromBytes(bytes) {
-  // bytes can be ArrayBuffer or Uint8Array
   const data = bytes instanceof ArrayBuffer ? new Uint8Array(bytes) : bytes;
   pdfDoc     = await pdfjsLib.getDocument({ data }).promise;
   totalPages = pdfDoc.numPages;
-  anns.clear();
 
-  // Clamp saved anchor to valid range
   if (anchor < 1 || anchor > totalPages) anchor = 1;
 
   splash.style.display  = 'none';
@@ -653,29 +534,18 @@ async function loadPDFFromBytes(bytes) {
   await renderView();
 }
 
-// ═══════════════════════════════════════════════════════════════
-// SPREAD CALCULATION
-// ═══════════════════════════════════════════════════════════════
-// right = lower-numbered page (RTL right side)
-// left  = higher-numbered page (RTL left side), null if solo
 function spread(anchorPage) {
   if (!landscape) return { right: anchorPage, left: null };
   if (anchorPage <= INTRO) return { right: anchorPage, left: null };
-
-  const ci = anchorPage - INTRO;                          // content index, 1-based
+  const ci = anchorPage - INTRO;
   const rightPage = (ci % 2 === 1) ? anchorPage : anchorPage - 1;
   const leftPage  = (rightPage + 1 <= totalPages) ? rightPage + 1 : null;
   return { right: rightPage, left: leftPage };
 }
 
-// ═══════════════════════════════════════════════════════════════
-// BUILD SLOT DOM
-// ═══════════════════════════════════════════════════════════════
 function buildSlots(count) {
-  flushAnns();
   book.innerHTML = '';
   slots = [];
-
   for (let i = 0; i < count; i++) {
     if (i === 1) {
       const sp = document.createElement('div');
@@ -697,9 +567,6 @@ function buildSlots(count) {
   }
 }
 
-// ═══════════════════════════════════════════════════════════════
-// RENDER VIEW
-// ═══════════════════════════════════════════════════════════════
 async function renderView() {
   if (!pdfDoc) return;
   showLoading('عرض الصفحة…');
@@ -719,7 +586,6 @@ async function renderView() {
   await Promise.all(pages.map(async (pageNum, i) => {
     const slot = slots[i];
     if (slot.renderTask) { try { slot.renderTask.cancel(); } catch(_) {} }
-    if (slot.pdfPage !== null) saveSlotAnn(slot);
     slot.pdfPage = pageNum;
 
     const page = await pdfDoc.getPage(pageNum);
@@ -739,11 +605,11 @@ async function renderView() {
     slot.renderTask = page.render({ canvasContext: slot.pdfCv.getContext('2d'), viewport: vp });
     await slot.renderTask.promise;
 
-    if (anns.has(pageNum)) {
-      slot.annCtx.putImageData(anns.get(pageNum), 0, 0);
-    } else {
-      slot.annCtx.clearRect(0, 0, slot.annCv.width, slot.annCv.height);
-    }
+    // Load vectors instead of snapshot images
+    const savedData = await dbGet(STORE_ANNS, `page-${pageNum}`);
+    pageVectors[pageNum] = savedData || [];
+    
+    redrawVectors(slot);
   }));
 
   updateNav(s);
@@ -751,29 +617,57 @@ async function renderView() {
   hideLoading();
 }
 
-// ═══════════════════════════════════════════════════════════════
-// ANNOTATION PERSISTENCE (in-memory per page)
-// ═══════════════════════════════════════════════════════════════
-function saveSlotAnn(slot) {
-  if (slot.pdfPage === null) return;
-  anns.set(slot.pdfPage,
-    slot.annCtx.getImageData(0, 0, slot.annCv.width, slot.annCv.height));
-}
-function flushAnns() { slots.forEach(saveSlotAnn); }
+function redrawVectors(slot) {
+  const ctx = slot.annCtx;
+  ctx.clearRect(0, 0, slot.annCv.width, slot.annCv.height);
+  const list = pageVectors[slot.pdfPage] || [];
+  
+  list.forEach(stroke => {
+    if (stroke.points.length < 1) return;
+    ctx.save();
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.lineWidth = stroke.size * (window.devicePixelRatio || 1);
+    
+    if (stroke.tool === 'red') {
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.strokeStyle = '#e03030'; ctx.globalAlpha = 0.92;
+    } else if (stroke.tool === 'yellow') {
+      ctx.globalCompositeOperation = 'multiply';
+      ctx.strokeStyle = '#ffe040'; ctx.globalAlpha = 0.55;
+    } else if (stroke.tool === 'eraser') {
+      ctx.globalCompositeOperation = 'destination-out';
+    }
 
-// ═══════════════════════════════════════════════════════════════
-// POSITION PERSISTENCE (IndexedDB)
-// ═══════════════════════════════════════════════════════════════
+    ctx.beginPath();
+    // Re-scale vector percentages back to active window size pixels
+    const startX = stroke.points[0].rx * slot.annCv.width;
+    const startY = stroke.points[0].ry * slot.annCv.height;
+    
+    if (stroke.tool === 'eraser') {
+      ctx.fillStyle = '#000000';
+      stroke.points.forEach(p => {
+        ctx.beginPath();
+        ctx.arc(p.rx * slot.annCv.width, p.ry * slot.annCv.height, stroke.size * 4 * (window.devicePixelRatio || 1), 0, Math.PI * 2);
+        ctx.fill();
+      });
+    } else {
+      ctx.moveTo(startX, startY);
+      for (let i = 1; i < stroke.points.length; i++) {
+        ctx.lineTo(stroke.points[i].rx * slot.annCv.width, stroke.points[i].ry * slot.annCv.height);
+      }
+      ctx.stroke();
+    }
+    ctx.restore();
+  });
+}
+
 function scheduleSavePosition() {
   clearTimeout(savePositionTimer);
   savePositionTimer = setTimeout(async () => {
-    if (db) { try { await dbPut(STORE_PREFS, 'anchor', anchor); } catch(_){} }
+    await dbPut(STORE_PREFS, 'anchor', anchor);
   }, 800);
 }
 
-// ═══════════════════════════════════════════════════════════════
-// NAV
-// ═══════════════════════════════════════════════════════════════
 function updateNav(s) {
   const r = s.right, l = s.left;
   btnPrev.disabled = r <= 1;
@@ -782,7 +676,6 @@ function updateNav(s) {
 }
 
 btnNext.addEventListener('click', async () => {
-  flushAnns();
   const s = spread(anchor);
   anchor = s.left ? s.left + 1 : s.right + 1;
   if (anchor > totalPages) anchor = totalPages;
@@ -790,17 +683,12 @@ btnNext.addEventListener('click', async () => {
 });
 
 btnPrev.addEventListener('click', async () => {
-  flushAnns();
   const s = spread(anchor);
-  anchor = (landscape && s.left && s.right > INTRO + 1)
-    ? s.right - 2 : s.right - 1;
+  anchor = (landscape && s.left && s.right > INTRO + 1) ? s.right - 2 : s.right - 1;
   if (anchor < 1) anchor = 1;
   await renderView();
 });
 
-// ═══════════════════════════════════════════════════════════════
-// RESIZE / ORIENTATION
-// ═══════════════════════════════════════════════════════════════
 function detectLandscape() { landscape = window.innerWidth > window.innerHeight; }
 
 let resizeT;
@@ -808,15 +696,12 @@ window.addEventListener('resize', () => {
   clearTimeout(resizeT);
   resizeT = setTimeout(async () => {
     if (!pdfDoc) return;
-    flushAnns(); detectLandscape();
+    detectLandscape();
     anchor = spread(anchor).right;
     await renderView();
   }, 220);
 });
 
-// ═══════════════════════════════════════════════════════════════
-// TOOLS
-// ═══════════════════════════════════════════════════════════════
 document.querySelectorAll('[data-tool]').forEach(btn => {
   btn.addEventListener('click', () => {
     const t = btn.dataset.tool;
@@ -835,19 +720,21 @@ pszInput.addEventListener('input', () => {
   pszLbl.textContent = penSize;
 });
 
-btnClear.addEventListener('click', () => {
-  slots.forEach(slot => {
+btnClear.addEventListener('click', async () => {
+  for (const slot of slots) {
     slot.annCtx.clearRect(0, 0, slot.annCv.width, slot.annCv.height);
-    if (slot.pdfPage !== null) anns.delete(slot.pdfPage);
-  });
+    if (slot.pdfPage !== null) {
+      pageVectors[slot.pdfPage] = [];
+      await dbDel(STORE_ANNS, `page-${slot.pdfPage}`);
+    }
+  }
+  toast('🗑 تم مسح الصفحة');
 });
 
-// ═══════════════════════════════════════════════════════════════
-// DRAWING — S Pen + palm rejection
-// ═══════════════════════════════════════════════════════════════
+let currentStroke = null;
+
 function bindDrawing(slot, idx) {
   const cv = slot.annCv;
-
   cv.addEventListener('pointerdown', e => {
     e.preventDefault();
     if (e.pointerType === 'pen') penDown = true;
@@ -856,6 +743,14 @@ function bindDrawing(slot, idx) {
     drawing = true; drawSlot = idx;
     const p = cvPos(cv, e);
     lastX = p.x; lastY = p.y;
+    
+    // Begin text vector trace tracking as structural percentages
+    currentStroke = {
+      tool: activeTool,
+      size: penSize,
+      points: [{ rx: p.x / cv.width, ry: p.y / cv.height }]
+    };
+
     if (activeTool === 'eraser') doErase(slot.annCtx, p.x, p.y);
   }, { passive: false });
 
@@ -863,16 +758,29 @@ function bindDrawing(slot, idx) {
     e.preventDefault();
     if (!drawing || drawSlot !== idx || !canDraw(e)) return;
     const p = cvPos(cv, e);
+    
+    if (currentStroke) {
+      currentStroke.points.push({ rx: p.x / cv.width, ry: p.y / cv.height });
+    }
+
     if (activeTool === 'eraser') doErase(slot.annCtx, p.x, p.y);
     else doLine(slot.annCtx, lastX, lastY, p.x, p.y);
     lastX = p.x; lastY = p.y;
   }, { passive: false });
 
-  const endDraw = e => {
+  const endDraw = async e => {
     if (e.pointerType === 'pen') penDown = false;
     if (!drawing || drawSlot !== idx) return;
     drawing = false;
-    saveSlotAnn(slot);
+    
+    if (slot.pdfPage !== null && currentStroke) {
+      if (!pageVectors[slot.pdfPage]) pageVectors[slot.pdfPage] = [];
+      pageVectors[slot.pdfPage].push(currentStroke);
+      
+      // Save data immediately as safe coordinate blocks
+      await dbPut(STORE_ANNS, `page-${slot.pdfPage}`, pageVectors[slot.pdfPage]);
+    }
+    currentStroke = null;
   };
   cv.addEventListener('pointerup',     endDraw);
   cv.addEventListener('pointercancel', endDraw);
@@ -887,8 +795,7 @@ function canDraw(e) {
 }
 function cvPos(cv, e) {
   const r = cv.getBoundingClientRect();
-  return { x: (e.clientX - r.left) * cv.width / r.width,
-           y: (e.clientY - r.top)  * cv.height / r.height };
+  return { x: (e.clientX - r.left) * cv.width / r.width, y: (e.clientY - r.top)  * cv.height / r.height };
 }
 function doLine(ctx, x0, y0, x1, y1) {
   const dpr = window.devicePixelRatio || 1;
@@ -913,9 +820,6 @@ function doErase(ctx, x, y) {
   ctx.restore();
 }
 
-// ═══════════════════════════════════════════════════════════════
-// JUZ' DATA & NAVIGATION
-// ═══════════════════════════════════════════════════════════════
 const JUZ_DATA = [
   { juz:  1, quranPage:   1, name: 'الجزء الأوّل',            opening: 'الفاتحة – البقرة ١' },
   { juz:  2, quranPage:  22, name: 'الجزء الثاني',            opening: 'البقرة ١٤٢' },
@@ -959,10 +863,7 @@ function isCurrentJuz(juzNum) {
 function buildJuzList(filter) {
   const q     = (filter || '').trim();
   juzList.innerHTML = '';
-  const items = q
-    ? JUZ_DATA.filter(j =>
-        j.name.includes(q) || j.opening.includes(q) || String(j.juz).includes(q))
-    : JUZ_DATA;
+  const items = q ? JUZ_DATA.filter(j => j.name.includes(q) || j.opening.includes(q) || String(j.juz).includes(q)) : JUZ_DATA;
 
   if (!items.length) {
     juzList.innerHTML = '<p style="color:var(--muted);text-align:center;padding:20px;font-size:.85rem">لا توجد نتائج</p>';
@@ -987,7 +888,6 @@ function buildJuzList(filter) {
 
 function goToJuz(pdfPage, j) {
   if (!pdfDoc) { closeJuzDrawer(); return; }
-  flushAnns();
   anchor = Math.max(1, Math.min(pdfPage, totalPages));
   anchor = spread(anchor).right;
   closeJuzDrawer();
@@ -1015,9 +915,6 @@ juzSearch.addEventListener('input', () => buildJuzList(juzSearch.value));
 juzDrawer.addEventListener('pointerdown', e => e.stopPropagation());
 juzSearch.addEventListener('touchstart', e => e.stopPropagation(), { passive: true });
 
-// ═══════════════════════════════════════════════════════════════
-// HELPERS
-// ═══════════════════════════════════════════════════════════════
 function showLoading(msg) {
   loadingMsg.textContent = msg || 'جارٍ التحميل…';
   loadingEl.classList.add('on');
@@ -1034,7 +931,6 @@ function toast(msg) {
   toastT = setTimeout(() => toastEl.classList.remove('on'), 2300);
 }
 
-// Keyboard shortcuts
 document.addEventListener('keydown', e => {
   if (juzOverlay.classList.contains('open')) {
     if (e.key === 'Escape') closeJuzDrawer();
@@ -1047,7 +943,6 @@ document.addEventListener('keydown', e => {
   if (e.key === 'e') document.querySelector('[data-tool="eraser"]').click();
 });
 
-// Block pinch-zoom
 stageEl.addEventListener('touchstart', e => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
 stageEl.addEventListener('touchmove',  e => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
 </script>
